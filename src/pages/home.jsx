@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   FaGithub,
@@ -18,11 +18,49 @@ import StatsCounter from "../components/StatsCounter";
 import ProjectFilter from "../components/ProjectFilter";
 import CustomCursor from "../components/CustomCursor";
 import TestimonialCarousel from "../components/TestimonialCarousel";
+import ProjectModal from "../components/ProjectModal";
+import ThemeToggle from "../components/ThemeToggle";
 import Navbar from "../layouts/navbar";
 
 // Home Component
 function Home() {
   const [filteredProjects, setFilteredProjects] = useState([]);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showParticles, setShowParticles] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(true);
+
+  const toggleTheme = () => {
+    setIsDarkMode(!isDarkMode);
+  };
+
+  // Scroll detection to hide particles
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      const heroSectionHeight = window.innerHeight;
+
+      // Hide particles when scrolled past hero section
+      if (scrollPosition > heroSectionHeight * 0.5) {
+        setShowParticles(false);
+      } else {
+        setShowParticles(true);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const openModal = (project) => {
+    setSelectedProject(project);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setTimeout(() => setSelectedProject(null), 300);
+  };
 
   const typingWords = [
     "Full Stack Developer",
@@ -36,28 +74,64 @@ function Home() {
       title: "E-Commerce Platform",
       description:
         "A full-featured online shopping platform with real-time inventory management and secure payment processing",
+      longDescription:
+        "This e-commerce platform revolutionizes online shopping with cutting-edge features including real-time inventory tracking, seamless payment integration, and an intuitive user interface. Built with scalability in mind, it handles thousands of concurrent users while maintaining optimal performance.",
       tech: ["React", "Node.js", "MongoDB", "Stripe"],
       categories: ["Web", "Full Stack"],
-      link: "#",
       icon: <FaRocket className="text-4xl" />,
+      image: "https://images.unsplash.com/photo-1557821552-17105176677c?w=800&h=600&fit=crop",
+      features: [
+        "Real-time inventory management system",
+        "Secure payment processing with Stripe",
+        "Advanced search and filtering options",
+        "User authentication and authorization",
+        "Order tracking and email notifications",
+        "Admin dashboard for managing products",
+      ],
+      githubLink: "https://github.com/yourusername/ecommerce",
+      liveLink: "https://ecommerce-demo.vercel.app",
     },
     {
       title: "AI Analytics Dashboard",
       description:
         "Interactive data visualization dashboard powered by machine learning for business intelligence",
+      longDescription:
+        "An advanced analytics platform that leverages artificial intelligence to provide actionable business insights. The dashboard features real-time data processing, predictive analytics, and beautiful visualizations that make complex data easy to understand.",
       tech: ["React", "Python", "TensorFlow", "D3.js"],
       categories: ["Web", "AI/ML"],
-      link: "#",
       icon: <FaLightbulb className="text-4xl" />,
+      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop",
+      features: [
+        "Machine learning-powered predictions",
+        "Interactive data visualizations with D3.js",
+        "Real-time data processing pipeline",
+        "Customizable dashboard widgets",
+        "Export reports in multiple formats",
+        "Role-based access control",
+      ],
+      githubLink: "https://github.com/yourusername/ai-dashboard",
+      liveLink: "https://ai-dashboard-demo.vercel.app",
     },
     {
       title: "Design System",
       description:
         "Comprehensive UI component library with accessibility and responsive design at its core",
+      longDescription:
+        "A modern design system that provides a complete set of reusable components, ensuring consistency across all products. Built with accessibility in mind, every component follows WCAG 2.1 guidelines and is fully responsive across all devices.",
       tech: ["React", "TypeScript", "Storybook", "CSS"],
       categories: ["Web", "Design"],
-      link: "#",
       icon: <FaPalette className="text-4xl" />,
+      image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=600&fit=crop",
+      features: [
+        "50+ production-ready components",
+        "Full TypeScript support",
+        "WCAG 2.1 accessibility compliant",
+        "Comprehensive Storybook documentation",
+        "Dark mode support",
+        "Customizable theming system",
+      ],
+      githubLink: "https://github.com/yourusername/design-system",
+      liveLink: "https://design-system-demo.vercel.app",
     },
   ];
 
@@ -130,23 +204,32 @@ function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-black text-white overflow-x-hidden">
+    <div className={`min-h-screen overflow-x-hidden transition-colors duration-500 ${
+      isDarkMode
+        ? 'bg-gradient-to-br from-blue-950 via-slate-900 to-black text-white'
+        : 'bg-gradient-to-br from-blue-50 via-white to-purple-50 text-gray-900'
+    }`}>
       {/* Interactive Components */}
       {/* <CustomCursor /> */}
       <ScrollProgress />
       <FloatingActionButton />
+      <ThemeToggle isDark={isDarkMode} toggleTheme={toggleTheme} />
 
       {/* Modern Minimalist Navbar */}
-      <Navbar />
+      <Navbar isDark={isDarkMode} />
 
       {/* Hero Section - Enhanced */}
       <section
         id="home"
         className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 pt-20 overflow-hidden isolate"
       >
-        <div className="absolute inset-0 z-0">
+        <motion.div
+          className="absolute inset-0 z-0"
+          animate={{ opacity: showParticles ? 1 : 0 }}
+          transition={{ duration: 0.5 }}
+        >
           <ParticlesBackground />
-        </div>
+        </motion.div>
 
         <div className="text-center max-w-5xl relative z-20">
           <motion.div
@@ -273,7 +356,9 @@ function Home() {
                 About Me
               </span>
             </h2>
-            <p className="text-gray-400 text-base sm:text-lg">Get to know me better</p>
+            <p className="text-gray-400 text-base sm:text-lg">
+              Get to know me better
+            </p>
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mb-12">
@@ -284,7 +369,9 @@ function Home() {
               viewport={{ once: true }}
               className="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-6 sm:p-8"
             >
-              <h3 className="text-xl sm:text-2xl font-bold mb-4 text-white">Who I Am</h3>
+              <h3 className="text-xl sm:text-2xl font-bold mb-4 text-white">
+                Who I Am
+              </h3>
               <p className="text-sm sm:text-base text-gray-300 leading-relaxed mb-4">
                 Hi! I'm a passionate full-stack developer who loves creating
                 innovative solutions and bringing ideas to life through code.
@@ -305,7 +392,9 @@ function Home() {
               viewport={{ once: true }}
               className="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-6 sm:p-8"
             >
-              <h3 className="text-xl sm:text-2xl font-bold mb-4 text-white">What I Do</h3>
+              <h3 className="text-xl sm:text-2xl font-bold mb-4 text-white">
+                What I Do
+              </h3>
               <p className="text-sm sm:text-base text-gray-300 leading-relaxed mb-4">
                 I transform complex problems into elegant, user-friendly
                 solutions. From responsive web applications to scalable backend
@@ -339,7 +428,9 @@ function Home() {
                 <h4 className="text-base sm:text-lg font-bold mb-2 text-white">
                   {feature.title}
                 </h4>
-                <p className="text-xs sm:text-sm text-gray-400">{feature.description}</p>
+                <p className="text-xs sm:text-sm text-gray-400">
+                  {feature.description}
+                </p>
               </motion.div>
             ))}
           </motion.div>
@@ -387,7 +478,9 @@ function Home() {
                 Featured Projects
               </span>
             </h2>
-            <p className="text-gray-400 text-base sm:text-lg">Check out my recent work</p>
+            <p className="text-gray-400 text-base sm:text-lg">
+              Check out my recent work
+            </p>
           </motion.div>
 
           <ProjectFilter
@@ -434,15 +527,15 @@ function Home() {
                       ))}
                     </div>
 
-                    <a
-                      href={project.link}
+                    <button
+                      onClick={() => openModal(project)}
                       className="inline-flex items-center text-blue-400 hover:text-blue-300 transition-colors duration-300 font-medium group/link"
                     >
-                      View Project
+                      View Details
                       <span className="ml-2 group-hover/link:translate-x-2 transition-transform">
                         →
                       </span>
-                    </a>
+                    </button>
                   </div>
                 </motion.div>
               )
@@ -469,7 +562,9 @@ function Home() {
                 Skills & Expertise
               </span>
             </h2>
-            <p className="text-gray-400 text-base sm:text-lg">Technologies I work with</p>
+            <p className="text-gray-400 text-base sm:text-lg">
+              Technologies I work with
+            </p>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -668,6 +763,13 @@ function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Project Modal */}
+      <ProjectModal
+        project={selectedProject}
+        isOpen={isModalOpen}
+        onClose={closeModal}
+      />
     </div>
   );
 }
